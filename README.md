@@ -25,6 +25,7 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 | 5 | [ep05-gerstner](ep05-gerstner/) | 尖尖的浪：三個 Gerstner 波疊在一起，浮標跟著水畫圓 | 即將推出 | 即將推出 |
 | 6 | [ep06-normals](ep06-normals/) | 讓浪有立體感：算出法線，浪有亮面和暗面；附光照與陰影實驗室 | 即將推出 | 即將推出 |
 | 7 | [ep07-fresnel](ep07-fresnel/) | 為什麼遠處的海像鏡子：Fresnel 效果，近處透藍、遠處反射天空；附反射實驗室 | 即將推出 | 即將推出 |
+| 8 | [ep08-shallows](ep08-shallows/) | 岸邊的水為什麼是綠的：用深度圖算出水有多厚，淺水透明、水最先吃掉紅光；附小島模型 | 即將推出 | 即將推出 |
 
 ## 第 1 集：搭出第一片海
 
@@ -201,6 +202,39 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 - **天空在哪裡改**：選取 `WorldEnvironment`，展開 Environment → Sky → Sky Material。Sky 段的 Horizon Color 就是遠處的海反射的顏色，改成橘色試試看。
 - **材質的三個反射旋鈕**：雙擊 `reflection_lab.tscn`，選取一顆球，展開 Surface Material Override 裡的材質，改 Roughness（多粗糙）、Metallic（是不是金屬）、Specular（反射多強）。
 - **反射實驗室**：選取最上面的 **ReflectionLab** 節點，在屬性檢視器改 Sky Top、Sky Horizon、Sun Height、Sea Roughness、Sea Specular。腳本有 `@tool`，**不用按執行**，改數字畫面就會馬上變。
+
+## 第 8 集：岸邊的水為什麼是綠的：透明、深度與淺水
+
+![第 8 集成果：左邊上一集，右邊岸邊透明、藍綠色](images/ep08-preview.gif)
+
+岸邊的水是藍綠色、看得到沙子，外海卻是深藍色、看不到底。有兩個原因：水淺就看得到底，而且水會吃掉光，最先吃掉紅光。
+
+- Godot 先畫不透明的東西（小島、浮標），拍下畫面和深度，再畫透明的水
+- `water.gdshader` 用 `hint_screen_texture`、`hint_depth_texture` 讀這兩張圖，算出光在水裡走了幾公尺（到水底的距離 - 到水面的距離）
+- `murk = 1 - exp(-thickness × murkiness)`：水越厚越看不到底
+- `exp(-absorption × thickness)`：紅、綠、藍各被吃掉不同的量（紅最多），沙子就變成藍綠色
+- `render_mode depth_draw_always`：讀了畫面的水會被放到透明那一輪畫，這行讓它還是會擋住後面的東西
+
+| 檔案 | 內容 |
+| --- | --- |
+| `main.tscn` | 完成的場景：小島放在 (0, 0, -75)，相機從斜上方看 |
+| `water.gdshader` | 完成的 shader（每行都有中文註解） |
+| `island.glb` | 小島模型（沙子和草地的貼圖包在裡面；Godot 匯入時會另存一張 `island_island_colors.png`） |
+| `buoys.gd` | 第 5 集的 Gerstner 浮標 |
+| `steps/water_A` | 把水的厚度畫成黑白：岸邊黑，外海白 |
+| `steps/water_B` | 看得到水底，越厚越看不到（還沒吃掉紅光、沒有光照） |
+
+### 小教室：匯入 3D 模型
+
+![小島放進場景，Position 的 z 改成 -75](images/ep08-import.jpg)
+
+1. 把 `island.glb` 複製到專案資料夾，Godot 會自動匯入，出現在左下角的檔案系統。
+2. 雙擊它，打開**進階匯入設定**，可以先預覽模型。
+3. 把它從檔案系統拖到 3D 畫面裡，場景樹就多了一個 `Island` 節點（模型的實例）。
+4. 選取 `Island`，把 Transform 的 Position z 改成 `-75`。
+5. 選取 `Sea` → Material Override → Shader Parameters：**Absorption**（每公尺吃掉多少紅、綠、藍；紅改成 0，岸邊會變粉紅色）、**Murkiness**（水有多混濁）。
+
+模型格式最推薦 `.glb` / `.gltf`（模型、材質、貼圖都包在一起），也能用 `.fbx`、`.obj`，或 Blender 的 `.blend`（要先在編輯器設定告訴 Godot Blender 在哪裡）。
 
 ## 授權
 
