@@ -26,6 +26,7 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 | 6 | [ep06-normals](ep06-normals/) | 讓浪有立體感：算出法線，浪有亮面和暗面；附光照與陰影實驗室 | 即將推出 | 即將推出 |
 | 7 | [ep07-fresnel](ep07-fresnel/) | 為什麼遠處的海像鏡子：Fresnel 效果，近處透藍、遠處反射天空；附反射實驗室 | 即將推出 | 即將推出 |
 | 8 | [ep08-shallows](ep08-shallows/) | 岸邊的水為什麼是綠的：用深度圖算出水有多厚，淺水透明、水最先吃掉紅光；附小島模型 | 即將推出 | 即將推出 |
+| 9 | [ep09-foam](ep09-foam/) | 浪尖的白沫：算出水被擠得多緊，用 smoothstep 和泡泡貼圖畫出浪峰和岸邊的泡沫；小教室教匯入貼圖 | 即將推出 | 即將推出 |
 
 ## 第 1 集：搭出第一片海
 
@@ -235,6 +236,39 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 5. 選取 `Sea` → Material Override → Shader Parameters：**Absorption**（每公尺吃掉多少紅、綠、藍；紅改成 0，岸邊會變粉紅色）、**Murkiness**（水有多混濁）。
 
 模型格式最推薦 `.glb` / `.gltf`（模型、材質、貼圖都包在一起），也能用 `.fbx`、`.obj`，或 Blender 的 `.blend`（要先在編輯器設定告訴 Godot Blender 在哪裡）。
+
+## 第 9 集：浪尖的白沫：匯入貼圖、smoothstep 與泡沫
+
+![第 9 集成果：左邊上一集，右邊浪峰和岸邊多了白色的泡沫](images/ep09-preview.gif)
+
+浪峰快要打結的地方、浪打上岸的地方，都會起白色的泡沫。
+
+- `gerstner_squeeze()`：每一點的水被擠得多緊 = 陡度 × sin(f)，三個波加起來，用 `varying` 交給 fragment()
+- `smoothstep(foam_start, foam_full, squeeze)`：決定浪峰該有多少泡沫；岸邊用第 8 集的水深 `1 - smoothstep(0, shore_foam_width, thickness)`
+- 泡泡貼圖 `foam.png`：泡沫越多，門檻 `1 - amount` 越低，泡泡就長大、連成一片
+- 貼圖的位置用世界座標除以 `foam_size`（每 6 公尺鋪一張），加上 `foam_flow * TIME` 慢慢漂走
+- 泡沫放在 `ALBEDO`，會被太陽照亮；`ROUGHNESS` 0.9，不像鏡子
+
+| 檔案 | 內容 |
+| --- | --- |
+| `main.tscn` | 完成的場景（第 8 集的小島，Foam Texture 已經放好 `foam.png`） |
+| `water.gdshader` | 完成的 shader（每行都有中文註解） |
+| `foam.png` | 512 × 512 的泡泡貼圖，可以無縫重複 |
+| `island.glb` | 第 8 集的小島模型 |
+| `buoys.gd` | 第 5 集的 Gerstner 浮標 |
+| `steps/water_A` | 把「擠得多緊」畫成黑白：白的是浪峰 |
+| `steps/water_B` | 泡沫直接塗成白色（還沒有泡泡貼圖） |
+
+### 小教室：匯入貼圖
+
+![foam.png 拖到 Foam Texture 上，泡沫出現了](images/ep09-texture.jpg)
+
+1. 把 `foam.png` 複製到專案資料夾，Godot 會自動匯入，出現在左下角的檔案系統。
+2. 選取它，點左上角的「**匯入**」分頁，看匯入設定（壓縮的模式、Mipmap）。第一次用在 3D 物件上，Godot 會自動改成 VRAM 壓縮並產生 Mipmap。
+3. 雙擊它，屬性檢視器會顯示這張圖：512 × 512，黑白的。
+4. 選取 `Sea` → Material Override → Shader Parameters，把 `foam.png` 拖到 **Foam Texture** 上，泡沫就出現了。
+5. **Foam Size** 改成 2（泡泡又小又密）或 20（泡泡很大），看完改回 6。
+6. 也可以讓 Godot 產生一張：Foam Texture 選「新增 NoiseTexture2D」，Noise 新增 **FastNoiseLite**，Noise Type 選 **Cellular**，Frequency 改成 0.03，再打勾 NoiseTexture2D 的 **Seamless** 和 **Invert**。
 
 ## 授權
 
