@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://crate.png" id="1_crate"]
+
+[resource]
+albedo_texture = ExtResource("1_crate")
+roughness = 0.8
+uv1_scale = Vector3(3, 2, 1)

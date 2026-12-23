@@ -27,6 +27,7 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 | 7 | [ep07-fresnel](ep07-fresnel/) | 為什麼遠處的海像鏡子：Fresnel 效果，近處透藍、遠處反射天空；附反射實驗室 | 即將推出 | 即將推出 |
 | 8 | [ep08-shallows](ep08-shallows/) | 岸邊的水為什麼是綠的：用深度圖算出水有多厚，淺水透明、水最先吃掉紅光；附小島模型 | 即將推出 | 即將推出 |
 | 9 | [ep09-foam](ep09-foam/) | 浪尖的白沫：算出水被擠得多緊，用 smoothstep 和泡泡貼圖畫出浪峰和岸邊的泡沫；小教室教匯入貼圖 | 即將推出 | 即將推出 |
+| 10 | [ep10-buoyancy](ep10-buoyancy/) | 讓箱子浮起來：用 GDScript 算浮力、水的阻力和水面高度，木箱跟著浪上下浮動；小教室教 RigidBody3D 和 CollisionShape3D | 即將推出 | 即將推出 |
 
 ## 第 1 集：搭出第一片海
 
@@ -269,6 +270,38 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 4. 選取 `Sea` → Material Override → Shader Parameters，把 `foam.png` 拖到 **Foam Texture** 上，泡沫就出現了。
 5. **Foam Size** 改成 2（泡泡又小又密）或 20（泡泡很大），看完改回 6。
 6. 也可以讓 Godot 產生一張：Foam Texture 選「新增 NoiseTexture2D」，Noise 新增 **FastNoiseLite**，Noise Type 選 **Cellular**，Frequency 改成 0.03，再打勾 NoiseTexture2D 的 **Seamless** 和 **Invert**。
+
+## 第 10 集：讓箱子浮起來：浮力與 RigidBody3D
+
+![第 10 集成果：4 噸重的木箱，跟著浪上下浮動](images/ep10-preview.gif)
+
+海面只是一張會動的圖，不會推東西，所以箱子會直接沉下去。這一集自己寫程式，讓水推箱子。
+
+- **浮力** = 箱子擠開的水有多重：`1000 × 9.8 × (2 × 2 × 沉下去的深度)`。箱子重 4 噸，剛好沉一半
+- **水的阻力**：看箱子的速度和水的速度差多少，箱子才會跟著浪走，不會一直彈
+- **水面高度**：`buoys.gd` 的 `water_height(x, z)`，和 shader 用同一個 Gerstner 公式。水會左右移動，所以先猜這滴水原本在哪裡，再修正 5 次
+- 力寫在 `_physics_process()` 裡，用 `apply_central_force()` 推在箱子的正中間
+
+| 檔案 | 內容 |
+| --- | --- |
+| `main.tscn` | 完成的場景：`Box` 放在 (10, 4, -36)，Mass 4000 公斤。`Buoys` 藏起來了，但還是一直在算浪 |
+| `floating_box.gd` | 會浮的箱子（每行都有中文註解） |
+| `buoys.gd` | 第 5 集的浮標，多了 `wave_offset()` 和 `water_height()` |
+| `crate.tres`、`crate.png` | 木箱的材質和貼圖 |
+| `water.gdshader`、`foam.png`、`island.glb` | 和第 9 集一樣 |
+| `steps/floating_box_A.gd` | 只有浮力，水面當作平的：箱子一直彈 |
+| `steps/floating_box_B.gd` | 加上水的阻力，水面還是當作平的：會停住，但不會跟著浪走 |
+
+### 小教室：RigidBody3D 和 CollisionShape3D
+
+![Box 和它的兩個子節點，Buoys 欄位已經指定好](images/ep10-box.jpg)
+
+1. 選取 `MyOcean`，按加號新增 **RigidBody3D**，改名叫 `Box`，Position 改成 `(10, 4, -36)`。
+2. 在 `Box` 底下新增 **MeshInstance3D**（看起來的樣子）：Mesh 選 BoxMesh，Size `2、2、2`，把 `crate.tres` 拖到 Material Override。
+3. 在 `Box` 底下新增 **CollisionShape3D**（撞起來的形狀）：Shape 選 BoxShape3D，Size 也是 `2、2、2`。黃色驚嘆號就會不見。
+4. 選取 `Box`，**Mass** 改成 `4000`（公斤）。忘了改的話，箱子一碰到水就會飛上天。
+5. 把 `floating_box.gd` 拖到 `Box` 上，再把場景樹的 `Buoys` 拖到它的 **Buoys** 欄位。
+6. 試試 Mass：1000 浮得很高、7000 只露出一點點、9000 會沉下去（箱子最多只能擠開 8 噸的水）。
 
 ## 授權
 

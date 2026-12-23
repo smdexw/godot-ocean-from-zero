@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://buoys.gd" id="1_buoys"]
+[ext_resource type="Shader" path="res://water.gdshader" id="2_water"]
+[ext_resource type="PackedScene" path="res://island.glb" id="3_island"]
+[ext_resource type="Texture2D" path="res://foam.png" id="4_foam"]
+[ext_resource type="Script" path="res://floating_box.gd" id="5_box"]
+[ext_resource type="Material" path="res://crate.tres" id="6_crate"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.22, 0.42, 0.72, 1)
+sky_horizon_color = Color(0.72, 0.8, 0.88, 1)
+ground_bottom_color = Color(0.5, 0.6, 0.7, 1)
+ground_horizon_color = Color(0.72, 0.8, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_sky"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_env"]
+background_mode = 2
+sky = SubResource("Sky_sky")
+tonemap_mode = 2
+fog_enabled = true
+fog_density = 0.0012
+fog_sky_affect = 0.0
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_noise"]
+frequency = 0.02
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_ripples"]
+seamless = true
+as_normal_map = true
+noise = SubResource("FastNoiseLite_noise")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+render_priority = 0
+shader = ExtResource("2_water")
+shader_parameter/ripple_texture = SubResource("NoiseTexture2D_ripples")
+shader_parameter/foam_texture = ExtResource("4_foam")
+shader_parameter/waves = PackedVector4Array(1, 0, 0.35, 16, 0.6, 0.8, 0.25, 9.6, -0.4, 0.9, 0.15, 5.6)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_sea"]
+size = Vector2(1000, 1000)
+subdivide_width = 999
+subdivide_depth = 999
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(2, 2, 2)
+
+[node name="MyOcean" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, -0.25, 0.433013, 0, 0.866025, 0.5, -0.5, 0.433013, -0.75, 0, 50, 0)
+shadow_enabled = true
+
+[node name="Sea" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_sea")
+material_override = SubResource("ShaderMaterial_water")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.776114, -0.189622, 0.601407, 0, 0.953718, 0.300704, -0.630593, -0.23338, 0.740194, 22, 7, -22)
+far = 10000.0
+
+[node name="Buoys" type="Node3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -26)
+script = ExtResource("1_buoys")
+
+[node name="Island" parent="." instance=ExtResource("3_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -75)
+
+[node name="Box" type="RigidBody3D" parent="." node_paths=PackedStringArray("buoys")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, -36)
+mass = 4000.0
+script = ExtResource("5_box")
+buoys = NodePath("../Buoys")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Box"]
+material_override = ExtResource("6_crate")
+mesh = SubResource("BoxMesh_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Box"]
+shape = SubResource("BoxShape3D_crate")
