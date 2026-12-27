@@ -24,7 +24,7 @@ YouTube 教學系列「零基礎做遊戲海洋」每一集的 Godot 範例專�
 | 4 | [ep04-vertex-waves](ep04-vertex-waves/) | 把平面推成浪：用 vertex() 推動頂點，浮標浮在真正起伏的浪上 | [YouTube](https://www.youtube.com/watch?v=-AOdwX83xjQ) | [部落格](https://dev-mojo.blogspot.com/2026/12/4-vertex-shader.html) |
 | 5 | [ep05-gerstner](ep05-gerstner/) | 尖尖的浪：三個 Gerstner 波疊在一起，浮標跟著水畫圓 | [YouTube](https://www.youtube.com/watch?v=lCHKLXrlQ0o) | [部落格](https://dev-mojo.blogspot.com/2026/12/5gerstner-godot-shader.html) |
 | 6 | [ep06-normals](ep06-normals/) | 讓浪有立體感：算出法線，浪有亮面和暗面；附光照與陰影實驗室 | [YouTube](https://www.youtube.com/watch?v=m4VHYAlQ2mQ) | [部落格](https://dev-mojo.blogspot.com/2026/12/godot-ocean-06-normals-lighting.html) |
-| 7 | [ep07-fresnel](ep07-fresnel/) | 為什麼遠處的海像鏡子：Fresnel 效果，近處透藍、遠處反射天空；附反射實驗室 | 即將推出 | 即將推出 |
+| 7 | [ep07-fresnel](ep07-fresnel/) | 為什麼遠處的海像鏡子：Fresnel 效果，近處透藍、遠處反射天空；附反射實驗室 | [YouTube](https://www.youtube.com/watch?v=WQUszv0ZFMI) | [部落格](https://dev-mojo.blogspot.com/2026/12/godot-ocean-07-fresnel.html) |
 | 8 | [ep08-shallows](ep08-shallows/) | 岸邊的水為什麼是綠的：用深度圖算出水有多厚，淺水透明、水最先吃掉紅光；附小島模型 | 即將推出 | 即將推出 |
 | 9 | [ep09-foam](ep09-foam/) | 浪尖的白沫：算出水被擠得多緊，用 smoothstep 和泡泡貼圖畫出浪峰和岸邊的泡沫；小教室教匯入貼圖 | 即將推出 | 即將推出 |
 | 10 | [ep10-buoyancy](ep10-buoyancy/) | 讓箱子浮起來：用 GDScript 算浮力、水的阻力和水面高度，木箱跟著浪上下浮動；小教室教 RigidBody3D 和 CollisionShape3D | 即將推出 | 即將推出 |
